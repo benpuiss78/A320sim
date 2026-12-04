@@ -7,7 +7,7 @@
 
 import math
 
-from PySide6.QtCore import QRectF, QLineF, QPointF
+from PySide6.QtCore import Qt, QRectF, QLineF, QPointF
 from PySide6.QtGui import QColor, QPen, QPolygonF, QPainterPath
 
 import donnees
@@ -44,6 +44,13 @@ LIMITE_CIEL_DEG = 50.0                  # limite supérieure de l'échelle côt�
 PAS_CAP = 10                            # espacement en degrés de cap entre deux tirets
 PIXELS_PAR_DEGRE_CAP = 7.4              # pixels horizontaux pour 1° d'écart de cap (ex: 10° -> 74 px)
 LONGUEUR_TIRET_0 = 10                   # longueur de chaque petit tiret vertical (px)
+
+# Rectangles fixes en tangage (uniquement inclinés par le roulis), aux extrémités haute et basse
+LARGEUR_RECT_EXTREMITE = 420.0          # assez large pour couvrir la fenêtre même incliné
+HAUTEUR_RECT_EXTREMITE = 70.0           # épaisseur verticale de chaque rectangle (px)
+OFFSET_Y_RECT_HAUT = -187.0             # position y locale (vers le haut < 0) côté ciel
+OFFSET_Y_RECT_BAS = 187.0               # position y locale (vers le bas > 0) côté sol
+
 # ==========================================================================
 
 
@@ -152,129 +159,126 @@ def dessiner(p, vol):
 
 def _ciel_et_sol(p, pitch, roll, heading):
     p.save()
-    p.setClipPath(FORME_FENETRE)
+    try:
+        p.setClipPath(FORME_FENETRE)
 
-    # On se place au centre, on incline, puis on translate par -_y_tangage(pitch)
-    # pour que la graduation correspondant à `pitch` arrive exactement sur y = 0.
-    p.translate(CENTRE_X, CENTRE_Y)
-    p.rotate(roll)
-    p.translate(0, -_y_tangage(-pitch))
-    # Dans ce repère, l'horizon est la ligne y = 0
-    p.fillRect(QRectF(-2000, -2000, 4000, 2000), QColor(CIEL))
-    p.fillRect(QRectF(-2000, 0, 4000, 2000), QColor(SOL))
+        # Repère centré et incliné par le roulis uniquement
+        p.translate(CENTRE_X, CENTRE_Y)
+        p.rotate(roll)
 
-    p.setPen(QPen(QColor(BLANC), 3))
-    p.drawLine(QLineF(-2000, 0, 2000, 0))
+        # 1. Bloc qui défile avec le tangage (pitch)
+        p.save()
+        try:
+            p.translate(0, -_y_tangage(-pitch))
 
-    # Petits tirets verticaux sur la ligne d'horizon : un tous les 10° de cap
-    heading_mod = heading % 360.0
-    max_ecart_deg = 2000.0 / PIXELS_PAR_DEGRE_CAP
+            # Horizon, ciel, sol, cap et graduations de tangage
+            p.fillRect(QRectF(-2000, -2000, 4000, 2000), QColor(CIEL))
+            p.fillRect(QRectF(-2000, 0, 4000, 2000), QColor(SOL))
 
-    for cap_repere in range(0, 360, PAS_CAP):
-        ecart = (cap_repere - heading_mod + 180.0) % 360.0 - 180.0
-        if abs(ecart) > max_ecart_deg:
-            continue
+            p.setPen(QPen(QColor(BLANC), 3))
+            p.drawLine(QLineF(-2000, 0, 2000, 0))
 
-        x = ecart * PIXELS_PAR_DEGRE_CAP
-        p.drawLine(QLineF(x, 0, x, LONGUEUR_TIRET_0))
+            heading_mod = heading % 360.0
+            max_ecart_deg = 2000.0 / PIXELS_PAR_DEGRE_CAP
 
-    # Échelle de tangage :
-    # - Ciel (degres > 0) :
-    #     * 0 à 20° : tous les 2.5°
-    #     * 20 à 30° : 71 px au total, 3 traits intermédiaires (22.5, 25, 27.5), grand trait 30° (66 px)
-    #     * 30 à 50° : 102 px au total, sans trait à 40°, grand trait 50°
-    # - Sol (degres < 0) :
-    #     * 0 à 10° : tous les 2.5°
-    #     * 10 à 20° : 56 px au total, uniquement trait moyen à 15° (et grand trait 20°)
-    #     * 20 à 30° : 50 px au total, aucune ligne intermédiaire (et grand trait 30° de 66 px)
-    #     * > 30° : rien
-    for pas_dixieme in range(-300, 505, 25):
-        if pas_dixieme == 0:
-            continue
-
-        degres = pas_dixieme / 10.0
-
-        if degres < -LIMITE_SOL_DEG or degres > LIMITE_CIEL_DEG:
-            continue
-
-        est_50 = (abs(pas_dixieme) == 500)
-        est_30 = (abs(pas_dixieme) == 300)
-        est_multiple_10 = (pas_dixieme % 100 == 0)
-        est_multiple_5 = (pas_dixieme % 50 == 0)
-
-        if degres < 0:
-            incl = -degres
-            if 10.0 < incl < 20.0:
-                if abs(incl - 15.0) > 1e-6:
+            for cap_repere in range(0, 360, PAS_CAP):
+                ecart = (cap_repere - heading_mod + 180.0) % 360.0 - 180.0
+                if abs(ecart) > max_ecart_deg:
                     continue
-                demi_longueur = DEMI_LONGUEUR_5
-                afficher_chiffre = False
-            elif 20.0 < incl < 30.0:
-                continue
-            else:
-                if est_30:
-                    demi_longueur = DEMI_LONGUEUR_30
-                    afficher_chiffre = True
-                elif est_multiple_10:
-                    demi_longueur = DEMI_LONGUEUR_10
-                    afficher_chiffre = True
-                elif est_multiple_5:
-                    demi_longueur = DEMI_LONGUEUR_5
-                    afficher_chiffre = False
-                else:
-                    demi_longueur = DEMI_LONGUEUR_2_5
-                    afficher_chiffre = False
-        else:
-            if 30.0 < degres <= LIMITE_CIEL_DEG:
-                if abs(degres - 50.0) > 1e-6:
+
+                x = ecart * PIXELS_PAR_DEGRE_CAP
+                p.drawLine(QLineF(x, 0, x, LONGUEUR_TIRET_0))
+
+            for pas_dixieme in range(-300, 505, 25):
+                if pas_dixieme == 0:
                     continue
-                demi_longueur = DEMI_LONGUEUR_50 if est_50 else DEMI_LONGUEUR_10
-                afficher_chiffre = True
-            elif 20.0 < degres < 30.0:
-                if est_multiple_5:
-                    demi_longueur = DEMI_LONGUEUR_5
+
+                degres = pas_dixieme / 10.0
+
+                if degres < -LIMITE_SOL_DEG or degres > LIMITE_CIEL_DEG:
+                    continue
+
+                est_50 = (abs(pas_dixieme) == 500)
+                est_30 = (abs(pas_dixieme) == 300)
+                est_multiple_10 = (pas_dixieme % 100 == 0)
+                est_multiple_5 = (pas_dixieme % 50 == 0)
+
+                if degres < 0:
+                    incl = -degres
+                    if 10.0 < incl < 20.0:
+                        if abs(incl - 15.0) > 1e-6:
+                            continue
+                        demi_longueur = DEMI_LONGUEUR_5
+                        afficher_chiffre = False
+                    elif 20.0 < incl < 30.0:
+                        continue
+                    else:
+                        if est_30:
+                            demi_longueur = DEMI_LONGUEUR_30
+                            afficher_chiffre = True
+                        elif est_multiple_10:
+                            demi_longueur = DEMI_LONGUEUR_10
+                            afficher_chiffre = True
+                        elif est_multiple_5:
+                            demi_longueur = DEMI_LONGUEUR_5
+                            afficher_chiffre = False
+                        else:
+                            demi_longueur = DEMI_LONGUEUR_2_5
+                            afficher_chiffre = False
                 else:
-                    demi_longueur = DEMI_LONGUEUR_2_5
-                afficher_chiffre = False
-            else:
-                if est_30:
-                    demi_longueur = DEMI_LONGUEUR_30
-                    afficher_chiffre = True
-                elif est_multiple_10:
-                    demi_longueur = DEMI_LONGUEUR_10
-                    afficher_chiffre = True
-                elif est_multiple_5:
-                    demi_longueur = DEMI_LONGUEUR_5
-                    afficher_chiffre = False
-                else:
-                    demi_longueur = DEMI_LONGUEUR_2_5
-                    afficher_chiffre = False
+                    if 30.0 < degres <= LIMITE_CIEL_DEG:
+                        if abs(degres - 50.0) > 1e-6:
+                            continue
+                        demi_longueur = DEMI_LONGUEUR_50 if est_50 else DEMI_LONGUEUR_10
+                        afficher_chiffre = True
+                    elif 20.0 < degres < 30.0:
+                        if est_multiple_5:
+                            demi_longueur = DEMI_LONGUEUR_5
+                        else:
+                            demi_longueur = DEMI_LONGUEUR_2_5
+                        afficher_chiffre = False
+                    else:
+                        if est_30:
+                            demi_longueur = DEMI_LONGUEUR_30
+                            afficher_chiffre = True
+                        elif est_multiple_10:
+                            demi_longueur = DEMI_LONGUEUR_10
+                            afficher_chiffre = True
+                        elif est_multiple_5:
+                            demi_longueur = DEMI_LONGUEUR_5
+                            afficher_chiffre = False
+                        else:
+                            demi_longueur = DEMI_LONGUEUR_2_5
+                            afficher_chiffre = False
 
-        y = _y_tangage(degres)
-        p.setPen(QPen(QColor(BLANC), 2))
-        p.drawLine(QLineF(-demi_longueur, y, demi_longueur, y))
+                y = _y_tangage(degres)
+                p.setPen(QPen(QColor(BLANC), 2))
+                p.drawLine(QLineF(-demi_longueur, y, demi_longueur, y))
 
-        if afficher_chiffre:
-            chiffre = int(round(abs(degres)))
-            ecrire(p, -demi_longueur - 20, y, chiffre, 25, BLANC, alignement="droite")
-            ecrire(p, demi_longueur + 20, y, chiffre, 25, BLANC, alignement="gauche")
+                if afficher_chiffre:
+                    chiffre = int(round(abs(degres)))
+                    ecrire(p, -demi_longueur - 8, y, chiffre, 20, BLANC, alignement="droite")
+                    ecrire(p, demi_longueur + 8, y, chiffre, 20, BLANC, alignement="gauche")
 
-    y_30 = _y_tangage(30.0)
-    y_50 = _y_tangage(50.0)
-    y_milieu = (y_30 + y_50) / 2.0
+            y_30 = _y_tangage(30.0)
+            y_50 = _y_tangage(50.0)
+            y_milieu = (y_30 + y_50) / 2.0
 
-    # 1. Entre 30° et 50° côté ciel
-    _dessiner_chevron_rouge(p, y_milieu)
+            _dessiner_chevron_rouge(p, y_milieu)
 
-    # 2. Au-dessus de 50° côté ciel (y plus petit / plus haut que y_50)
-    DECALAGE_AU_DESSUS_50 = 56.0
-    _dessiner_chevron_rouge(p, y_50 - DECALAGE_AU_DESSUS_50)
+            DECALAGE_AU_DESSUS_50 = 56.0
+            _dessiner_chevron_rouge(p, y_50 - DECALAGE_AU_DESSUS_50)
 
-    # 3. Sol : en dessous de 30° (y plus grand / plus bas que y_30_sol), pointe vers le haut
-    y_30_sol = _y_tangage(-30.0)
-    DECALAGE_SOUS_30_SOL = 49
-    _dessiner_chevron_rouge(p, y_30_sol + DECALAGE_SOUS_30_SOL, pointe_vers_le_haut=True)
-    p.restore()
+            y_30_sol = _y_tangage(-30.0)
+            DECALAGE_SOUS_30_SOL = 49
+            _dessiner_chevron_rouge(p, y_30_sol + DECALAGE_SOUS_30_SOL, pointe_vers_le_haut=True)
+        finally:
+            p.restore()
+
+        # 2. Rectangles fixes en tangage (inclinés par roll, visibles au-dessus du ciel/sol)
+        _rectangles_extremites(p)
+    finally:
+        p.restore()
 
 
 def _symbole_avion(p):
@@ -325,4 +329,49 @@ def _dessiner_chevron_rouge(p, y_cible: float, pointe_vers_le_haut: bool = False
     p.save()
     p.setPen(QPen(QColor(ROUGE), 3))
     p.drawPolygon(QPolygonF(points_v))
+    p.restore()
+
+def _rectangles_extremites():
+    """Dessine deux rectangles en haut et en bas, inclinés par roll mais sans défilement de pitch."""
+    p.save()
+    p.setPen(QPen(QColor(BLANC), 3))
+    p.setBrush(QColor(CIEL))
+
+    # Rectangle supérieur (côté ciel)
+    p.drawRect(QRectF(
+        -LARGEUR_RECT_EXTREMITE / 2.0,
+        OFFSET_Y_RECT_HAUT - HAUTEUR_RECT_EXTREMITE / 2.0,
+        LARGEUR_RECT_EXTREMITE,
+        HAUTEUR_RECT_EXTREMITE,
+    ))
+
+    p.setPen(QPen(QColor(BLANC), 3))
+    p.setBrush(QColor(SOL))
+    # Rectangle inférieur (côté sol)
+    p.drawRect(QRectF(
+        -LARGEUR_RECT_EXTREMITE / 2.0,
+        OFFSET_Y_RECT_BAS - HAUTEUR_RECT_EXTREMITE / 2.0,
+        LARGEUR_RECT_EXTREMITE,
+        HAUTEUR_RECT_EXTREMITE,
+    ))
+
+# Triangle sur le rectangle supérieur
+    y_tri = OFFSET_Y_RECT_HAUT 
+    demi_l = 28 / 2.0
+    demi_h = 21 / 2.0
+
+    y_base = y_tri + demi_h
+    y_pointe = y_tri - demi_h
+    """
+    points_triangle = [
+        QPointF(-demi_l, y_base),
+        QPointF(demi_l, y_base),
+        QPointF(0.0, y_pointe),
+    ]"""
+    p.setPen(QPen(QColor(JAUNE), 3))
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    points_triangle = [(-15, -179), (15, -179), (0, -201)]
+    points_losange = [(-18, -174), (18, -174), (25, -162), (-25, -162)]
+    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points_triangle]))
+    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points_losange]))
     p.restore()
