@@ -276,7 +276,7 @@ def _ciel_et_sol(p, pitch, roll, heading):
             p.restore()
 
         # 2. Rectangles fixes en tangage (inclinés par roll, visibles au-dessus du ciel/sol)
-        _rectangles_extremites(p)
+            _rectangles_extremites(p, pitch, heading)
     finally:
         p.restore()
 
@@ -331,47 +331,65 @@ def _dessiner_chevron_rouge(p, y_cible: float, pointe_vers_le_haut: bool = False
     p.drawPolygon(QPolygonF(points_v))
     p.restore()
 
-def _rectangles_extremites():
+def _dessiner_tirets_cap(p, y_ligne: float, heading: float):
+    """Dessine les tirets verticaux de cap le long d'une ligne horizontale y_ligne."""
+    heading_mod = heading % 360.0
+    max_ecart_deg = 2000.0 / PIXELS_PAR_DEGRE_CAP
+
+    p.save()
+    try:
+        p.setPen(QPen(QColor(BLANC), 2))
+        for cap_repere in range(0, 360, PAS_CAP):
+            ecart = (cap_repere - heading_mod + 180.0) % 360.0 - 180.0
+            if abs(ecart) > max_ecart_deg:
+                continue
+
+            x = ecart * PIXELS_PAR_DEGRE_CAP
+            p.drawLine(QLineF(x, y_ligne, x, y_ligne + LONGUEUR_TIRET_0))
+    finally:
+        p.restore()
+
+
+def _rectangles_extremites(p , pitch: float, heading: float):
     """Dessine deux rectangles en haut et en bas, inclinés par roll mais sans défilement de pitch."""
     p.save()
     p.setPen(QPen(QColor(BLANC), 3))
     p.setBrush(QColor(CIEL))
 
     # Rectangle supérieur (côté ciel)
-    p.drawRect(QRectF(
+    rect_haut = QRectF(
         -LARGEUR_RECT_EXTREMITE / 2.0,
         OFFSET_Y_RECT_HAUT - HAUTEUR_RECT_EXTREMITE / 2.0,
         LARGEUR_RECT_EXTREMITE,
         HAUTEUR_RECT_EXTREMITE,
-    ))
+    )
+    p.drawRect(rect_haut)
 
-    p.setPen(QPen(QColor(BLANC), 3))
-    p.setBrush(QColor(SOL))
-    # Rectangle inférieur (côté sol)
-    p.drawRect(QRectF(
+    rect_bas = QRectF(
         -LARGEUR_RECT_EXTREMITE / 2.0,
         OFFSET_Y_RECT_BAS - HAUTEUR_RECT_EXTREMITE / 2.0,
         LARGEUR_RECT_EXTREMITE,
         HAUTEUR_RECT_EXTREMITE,
-    ))
+    )
 
-# Triangle sur le rectangle supérieur
-    y_tri = OFFSET_Y_RECT_HAUT 
-    demi_l = 28 / 2.0
-    demi_h = 21 / 2.0
+    p.setPen(QPen(QColor(BLANC), 3))
+    p.setBrush(QColor(SOL))
+    p.drawRect(rect_bas)
 
-    y_base = y_tri + demi_h
-    y_pointe = y_tri - demi_h
-    """
-    points_triangle = [
-        QPointF(-demi_l, y_base),
-        QPointF(demi_l, y_base),
-        QPointF(0.0, y_pointe),
-    ]"""
+    # Triangle sur le rectangle supérieur
+
     p.setPen(QPen(QColor(JAUNE), 3))
     p.setBrush(Qt.BrushStyle.NoBrush)
     points_triangle = [(-15, -179), (15, -179), (0, -201)]
     points_losange = [(-18, -174), (18, -174), (25, -162), (-25, -162)]
     p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points_triangle]))
     p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points_losange]))
+
+    # Report des tirets de cap sur le bord supérieur du rectangle inférieur
+    # lorsque la ligne d'horizon (0°) passe derrière ce rectangle en cabré
+    y_bord_haut_rect_bas = rect_bas.top()
+    y_horizon = -_y_tangage(-pitch)
+    if y_horizon >= y_bord_haut_rect_bas:
+        _dessiner_tirets_cap(p, y_bord_haut_rect_bas, heading)
+
     p.restore()
