@@ -1,0 +1,16 @@
+[
+  { "key": "pitch",          "name": "PLANE PITCH DEGREES",            "unit": "degrees",         "decimals": 2 },
+  { "key": "roll",           "name": "PLANE BANK DEGREES",             "unit": "degrees",         "decimals": 2 },
+  { "key": "heading",        "name": "PLANE HEADING DEGREES MAGNETIC", "unit": "degrees",         "decimals": 2 },
+  { "key": "ias",            "name": "AIRSPEED INDICATED",             "unit": "knots",           "decimals": 2 },
+  { "key": "altitude",       "name": "INDICATED ALTITUDE",             "unit": "feet",            "decimals": 2 },
+  { "key": "vertical_speed", "name": "VERTICAL SPEED",                 "unit": "feet per minute", "decimals": 2 },
+  { "key": "mach",           "name": "AIRSPEED MACH",                  "unit": "mach",            "decimals": 3 },
+  { "key": "on_ground",      "name": "SIM ON GROUND",                  "unit": "bool",            "decimals": 0 },
+
+  { "key": "fbw_vls", "name": "L:A32NX_SPEEDS_VLS", "unit": "number", "decimals": 1 },
+  { "key": "fbw_vs",  "name": "L:A32NX_SPEEDS_VS",  "unit": "number", "decimals": 1 },
+  { "key": "fbw_gd",  "name": "L:A32NX_SPEEDS_GD",  "unit": "number", "decimals": 1 },
+  { "key": "fbw_s",   "name": "L:A32NX_SPEEDS_S",   "unit": "number", "decimals": 1 },
+  { "key": "fbw_f",   "name": "L:A32NX_SPEEDS_F",   "unit": "number", "decimals": 1 }
+]

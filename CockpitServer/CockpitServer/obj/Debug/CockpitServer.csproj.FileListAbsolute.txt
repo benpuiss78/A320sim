@@ -1,0 +1,15 @@
+D:\Dev Projects\A320SIM\CockpitServer\CockpitServer\obj\Debug\CockpitServer.csproj.AssemblyReference.cache
+D:\Dev Projects\A320SIM\CockpitServer\CockpitServer\obj\Debug\CockpitServer.Properties.Resources.resources
+D:\Dev Projects\A320SIM\CockpitServer\CockpitServer\obj\Debug\CockpitServer.csproj.GenerateResource.cache
+D:\Dev Projects\A320SIM\CockpitServer\CockpitServer\obj\Debug\CockpitServer.csproj.CoreCompileInputs.cache
+D:\Dev Projects\A320SIM\CockpitServer\CockpitServer\bin\Debug\SimConnect.dll
+D:\Dev Projects\A320SIM\CockpitServer\CockpitServer\bin\Debug\CockpitServer.exe.config
+D:\Dev Projects\A320SIM\CockpitServer\CockpitServer\bin\Debug\CockpitServer.exe
+D:\Dev Projects\A320SIM\CockpitServer\CockpitServer\bin\Debug\CockpitServer.pdb
+D:\Dev Projects\A320SIM\CockpitServer\CockpitServer\bin\Debug\Microsoft.FlightSimulator.SimConnect.dll
+D:\Dev Projects\A320SIM\CockpitServer\CockpitServer\bin\Debug\Newtonsoft.Json.dll
+D:\Dev Projects\A320SIM\CockpitServer\CockpitServer\bin\Debug\Newtonsoft.Json.xml
+D:\Dev Projects\A320SIM\CockpitServer\CockpitServer\obj\Debug\CockpitS.9415087F.Up2Date
+D:\Dev Projects\A320SIM\CockpitServer\CockpitServer\obj\Debug\CockpitServer.exe
+D:\Dev Projects\A320SIM\CockpitServer\CockpitServer\obj\Debug\CockpitServer.pdb
+D:\Dev Projects\A320SIM\CockpitServer\CockpitServer\bin\Debug\Config\ConfigModels.cs

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "pfd-pc",
+    "enabled": true,
+    "ip": "127.0.0.1",
+    "port": 5005,
+    "rateHz": 30,
+    "codec": "json",
+    "fullStateIntervalMs": 500,
+    "keys": [
+      "pitch", "roll", "heading", "ias", "altitude", "vertical_speed",
+      "mach", "on_ground",
+      "fbw_vls", "fbw_vs", "fbw_gd", "fbw_s", "fbw_f"
+    ]
+  },
+  {
+    "id": "pfd-pi",
+    "enabled": false,
+    "ip": "192.168.1.36",
+    "port": 5005,
+    "rateHz": 30,
+    "codec": "json",
+    "fullStateIntervalMs": 500,
+    "keys": [
+      "pitch", "roll", "heading", "ias", "altitude", "vertical_speed",
+      "mach", "on_ground",
+      "fbw_vls", "fbw_vs", "fbw_gd", "fbw_s", "fbw_f"
+    ]
+  }
+]
