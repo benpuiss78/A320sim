@@ -6,10 +6,10 @@ from PySide6.QtGui import QColor, QFont
 # ----- Couleurs (à ajuster plus tard) -----
 NOIR = "#000000"
 BLANC = "#FFFFFF"
-VERT = "#00FF00"
+VERT = "#00FC00"
 CYAN = "#00FFFF"
 JAUNE = "#FFD800"
-ROUGE = "#FF0000"
+ROUGE = "#f90407"
 CIEL = "#0798ff"
 SOL = "#9d480c"
 

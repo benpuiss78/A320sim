@@ -7,6 +7,7 @@
   { "key": "vertical_speed", "name": "VERTICAL SPEED",                 "unit": "feet per minute", "decimals": 2 },
   { "key": "mach",           "name": "AIRSPEED MACH",                  "unit": "mach",            "decimals": 3 },
   { "key": "on_ground",      "name": "SIM ON GROUND",                  "unit": "bool",            "decimals": 0 },
+  { "key": "radio_altitude", "name": "RADIO HEIGHT",                   "unit": "feet",            "decimals": 0 },
 
   { "key": "fbw_vls", "name": "L:A32NX_SPEEDS_VLS", "unit": "number", "decimals": 1 },
   { "key": "fbw_vs",  "name": "L:A32NX_SPEEDS_VS",  "unit": "number", "decimals": 1 },

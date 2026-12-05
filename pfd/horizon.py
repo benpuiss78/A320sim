@@ -11,7 +11,7 @@ from PySide6.QtCore import Qt, QRectF, QLineF, QPointF
 from PySide6.QtGui import QColor, QPen, QPolygonF, QPainterPath
 
 import donnees
-from outils import ecrire, NOIR, BLANC, JAUNE, ROUGE, CIEL, SOL
+from outils import ecrire, NOIR, BLANC, JAUNE, ROUGE, CIEL, SOL, VERT
 
 # ================== RÉGLAGES : on ajuste l'apparence ici ==================
 CENTRE_X = 347                          # centre de l'horizon sur l'écran 800x800
@@ -45,12 +45,12 @@ PAS_CAP = 10                            # espacement en degrés de cap entre deu
 PIXELS_PAR_DEGRE_CAP = 7.4              # pixels horizontaux pour 1° d'écart de cap (ex: 10° -> 74 px)
 LONGUEUR_TIRET_0 = 10                   # longueur de chaque petit tiret vertical (px)
 
-# Rectangles fixes en tangage (uniquement inclinés par le roulis), aux extrémités haute et basse
 LARGEUR_RECT_EXTREMITE = 420.0          # assez large pour couvrir la fenêtre même incliné
-HAUTEUR_RECT_EXTREMITE = 70.0           # épaisseur verticale de chaque rectangle (px)
+HAUTEUR_RECT_EXTREMITE = 70.0           # épaisseur verticale du rectangle supérieur (px)
+HAUTEUR_RECT_BAS = 300.0                # épaisseur verticale du rectangle inférieur (px)
 OFFSET_Y_RECT_HAUT = -187.0             # position y locale (vers le haut < 0) côté ciel
-OFFSET_Y_RECT_BAS = 187.0               # position y locale (vers le bas > 0) côté sol
-
+TOP_Y_RECT_BAS = 152.0                  # position y locale du bord supérieur du rectangle bas (>= 100 ft)
+OFFSET_Y_RA_TEXTE = TOP_Y_RECT_BAS + 25.0  # hauteur fixe du texte RA dans le repère incliné par roll
 # ==========================================================================
 
 
@@ -146,6 +146,7 @@ def dessiner(p, vol):
     pitch = vol.get("pitch")
     roll = vol.get("roll")
     heading = vol.get("heading")
+    radio_altitude = vol.get("radio_altitude")
 
     # Pas de données : fenêtre noire et drapeau rouge ATT
     if pitch is None or roll is None or heading is None or not donnees.liaison_ok():
@@ -153,11 +154,12 @@ def dessiner(p, vol):
         ecrire(p, CENTRE_X, CENTRE_Y, "ATT", 36, ROUGE, gras=True, alignement="centre")
         return
 
-    _ciel_et_sol(p, pitch, roll, heading)
+    _ciel_et_sol(p, pitch, roll, heading, radio_altitude)
+    _dessiner_polygones_fixe(p)
     _symbole_avion(p)
 
 
-def _ciel_et_sol(p, pitch, roll, heading):
+def _ciel_et_sol(p, pitch, roll, heading, radio_altitude):
     p.save()
     try:
         p.setClipPath(FORME_FENETRE)
@@ -257,8 +259,8 @@ def _ciel_et_sol(p, pitch, roll, heading):
 
                 if afficher_chiffre:
                     chiffre = int(round(abs(degres)))
-                    ecrire(p, -demi_longueur - 8, y, chiffre, 20, BLANC, alignement="droite")
-                    ecrire(p, demi_longueur + 8, y, chiffre, 20, BLANC, alignement="gauche")
+                    ecrire(p, -demi_longueur - 23, y, chiffre, 26, BLANC, alignement="droite")
+                    ecrire(p, demi_longueur + 23, y, chiffre, 26, BLANC, alignement="gauche")
 
             y_30 = _y_tangage(30.0)
             y_50 = _y_tangage(50.0)
@@ -276,25 +278,26 @@ def _ciel_et_sol(p, pitch, roll, heading):
             p.restore()
 
         # 2. Rectangles fixes en tangage (inclinés par roll, visibles au-dessus du ciel/sol)
-            _rectangles_extremites(p, pitch, heading)
+        _rectangles_extremites(p, pitch, heading, radio_altitude)
     finally:
         p.restore()
 
 
 def _symbole_avion(p):
     p.save()
-    p.translate(CENTRE_X, CENTRE_Y)
-    p.setPen(QPen(QColor(JAUNE), 3))
-    p.setBrush(QColor(NOIR))
+    try:
+        p.translate(CENTRE_X, CENTRE_Y)
+        p.setPen(QPen(QColor(JAUNE), 3))
+        p.setBrush(QColor(NOIR))
 
-    # Aile gauche, aile droite (symétrique), petit carré au centre
-    aile_gauche = [(-171, -6), (-171, 6), (-109, 6), (-109, 28), (-97, 28), (-97, -6)]
-    aile_droite = [(-x, y) for x, y in aile_gauche]
-    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in aile_gauche]))
-    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in aile_droite]))
-    p.drawRect(QRectF(-7, -7, 14, 14))
-
-    p.restore()
+        # Aile gauche, aile droite (symétrique), petit carré au centre
+        aile_gauche = [(-171, -6), (-171, 6), (-109, 6), (-109, 28), (-97, 28), (-97, -6)]
+        aile_droite = [(-x, y) for x, y in aile_gauche]
+        p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in aile_gauche]))
+        p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in aile_droite]))
+        p.drawRect(QRectF(-7, -7, 14, 14))
+    finally:
+        p.restore()
 
 
 def _dessiner_chevron_rouge(p, y_cible: float, pointe_vers_le_haut: bool = False):
@@ -327,9 +330,12 @@ def _dessiner_chevron_rouge(p, y_cible: float, pointe_vers_le_haut: bool = False
     ]
 
     p.save()
-    p.setPen(QPen(QColor(ROUGE), 3))
-    p.drawPolygon(QPolygonF(points_v))
-    p.restore()
+    try:
+        p.setPen(QPen(QColor(ROUGE), 3))
+        p.drawPolygon(QPolygonF(points_v))
+    finally:
+        p.restore()
+
 
 def _dessiner_tirets_cap(p, y_ligne: float, heading: float):
     """Dessine les tirets verticaux de cap le long d'une ligne horizontale y_ligne."""
@@ -350,46 +356,135 @@ def _dessiner_tirets_cap(p, y_ligne: float, heading: float):
         p.restore()
 
 
-def _rectangles_extremites(p , pitch: float, heading: float):
+def _rectangles_extremites(p, pitch: float, heading: float, radio_altitude: float):
     """Dessine deux rectangles en haut et en bas, inclinés par roll mais sans défilement de pitch."""
     p.save()
-    p.setPen(QPen(QColor(BLANC), 3))
-    p.setBrush(QColor(CIEL))
+    try:
+        # 1. Rectangle supérieur fixe (uniquement incliné par roll)
+        p.setPen(QPen(QColor(BLANC), 3))
+        p.setBrush(QColor(CIEL))
 
-    # Rectangle supérieur (côté ciel)
-    rect_haut = QRectF(
-        -LARGEUR_RECT_EXTREMITE / 2.0,
-        OFFSET_Y_RECT_HAUT - HAUTEUR_RECT_EXTREMITE / 2.0,
-        LARGEUR_RECT_EXTREMITE,
-        HAUTEUR_RECT_EXTREMITE,
+        rect_haut = QRectF(
+            -LARGEUR_RECT_EXTREMITE / 2.0,
+            OFFSET_Y_RECT_HAUT - HAUTEUR_RECT_EXTREMITE / 2.0,
+            LARGEUR_RECT_EXTREMITE,
+            HAUTEUR_RECT_EXTREMITE,
+        )
+        p.drawRect(rect_haut)
+
+        # Triangle et losange sur le rectangle supérieur
+        p.setPen(QPen(QColor(JAUNE), 3))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        points_triangle = [(-15, -179), (15, -179), (0, -201)]
+        points_losange = [(-18, -174), (18, -174), (25, -162), (-25, -162)]
+        p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points_triangle]))
+        p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points_losange]))
+
+        # 2. Rectangle inférieur (300 px de haut) : son bord supérieur monte jusqu'à y = 0 à 0 ft,
+        # puis descend progressivement jusqu'à sa position fixe à 100 ft.
+        y_horizon = -_y_tangage(-pitch)
+        y_bas = _y_rect_bas_radio_altitude(radio_altitude, y_horizon)
+        rect_bas = QRectF(
+            -LARGEUR_RECT_EXTREMITE / 2.0,
+            y_bas - HAUTEUR_RECT_BAS / 2.0,
+            LARGEUR_RECT_EXTREMITE,
+            HAUTEUR_RECT_BAS,
+        )
+
+        p.setPen(QPen(QColor(BLANC), 3))
+        p.setBrush(QColor(SOL))
+        p.drawRect(rect_bas)
+
+        # Report des tirets de cap sur le bord supérieur du rectangle inférieur
+        # lorsque la ligne d'horizon (0°) passe derrière ce rectangle en cabré
+        y_bord_haut_rect_bas = rect_bas.top()
+        if y_horizon >= y_bord_haut_rect_bas:
+            _dessiner_tirets_cap(p, y_bord_haut_rect_bas, heading)
+
+        _afficher_radio_altitude(p, rect_bas, radio_altitude)
+    finally:
+        p.restore()
+
+
+def _afficher_radio_altitude(p, rect_bas: QRectF, radio_altitude):
+    """Affiche l'altitude radio à une hauteur fixe (inclinée par roll), sans suivre la montée du rectangle."""
+    if radio_altitude is None or radio_altitude >= 2500.0:
+        return
+
+    ra_paliers_10 = int(round(radio_altitude / 10.0) * 10)
+    couleur = QColor(255, 165, 0) if radio_altitude < 400.0 else QColor(0, 255, 0)
+
+    x_texte = rect_bas.center().x()
+    y_texte = OFFSET_Y_RA_TEXTE
+
+    ecrire(
+        p,
+        x_texte,
+        y_texte,
+        str(ra_paliers_10),
+        32,
+        couleur,
+        gras=False,
+        alignement="centre",
     )
-    p.drawRect(rect_haut)
 
-    rect_bas = QRectF(
-        -LARGEUR_RECT_EXTREMITE / 2.0,
-        OFFSET_Y_RECT_BAS - HAUTEUR_RECT_EXTREMITE / 2.0,
-        LARGEUR_RECT_EXTREMITE,
-        HAUTEUR_RECT_EXTREMITE,
-    )
 
-    p.setPen(QPen(QColor(BLANC), 3))
-    p.setBrush(QColor(SOL))
-    p.drawRect(rect_bas)
+def _y_rect_bas_radio_altitude(radio_altitude, y_horizon: float = 0.0) -> float:
+    """Calcule le centre y du rectangle inférieur à partir de la position y de son bord supérieur."""
+    if radio_altitude is None or radio_altitude >= 150.0:
+        haut_y = TOP_Y_RECT_BAS
+    elif radio_altitude <= 0.0:
+        haut_y = 0.0
+    else:
+        t = radio_altitude / 150.0
+        haut_y = t * TOP_Y_RECT_BAS
 
-    # Triangle sur le rectangle supérieur
+    # Ne jamais laisser le bord supérieur monter au-dessus de la ligne d'horizon y_horizon
+    haut_y = max(haut_y, y_horizon)
+    return haut_y + (HAUTEUR_RECT_BAS / 2.0)
 
+
+def _dessiner_polygones_fixe(p):
+    p.save()
     p.setPen(QPen(QColor(JAUNE), 3))
+    p.setBrush(QColor(JAUNE))
+    p.drawRect(QRectF(532, 404, 41, 8))
     p.setBrush(Qt.BrushStyle.NoBrush)
-    points_triangle = [(-15, -179), (15, -179), (0, -201)]
-    points_losange = [(-18, -174), (18, -174), (25, -162), (-25, -162)]
-    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points_triangle]))
-    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points_losange]))
+    points_triangle = [(334, 182), (359, 182), (347, 199)]
+    points_rectangle1 = [(232, 215), (240, 210), (249, 225), (241, 230)]
+    points_rectangle2 = [(456, 210), (464, 215), (455, 230), (447, 225)]
+    points_rectangle3 = [(277, 199), (282, 211), (273, 214), (268, 203)]
+    points_rectangle4 = [(419, 199), (414, 211), (423, 214), (428, 203)]
+    points_rectangle5 = [(314, 190), (316, 202), (307, 204), (305, 192)]
+    points_rectangle6 = [(382, 190), (380, 202), (389, 204), (391, 192)]
 
-    # Report des tirets de cap sur le bord supérieur du rectangle inférieur
-    # lorsque la ligne d'horizon (0°) passe derrière ce rectangle en cabré
-    y_bord_haut_rect_bas = rect_bas.top()
-    y_horizon = -_y_tangage(-pitch)
-    if y_horizon >= y_bord_haut_rect_bas:
-        _dessiner_tirets_cap(p, y_bord_haut_rect_bas, heading)
+    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points_triangle]))
+    p.setPen(QPen(QColor(BLANC), 2))
+    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points_rectangle1]))
+    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points_rectangle2]))
+    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points_rectangle3]))
+    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points_rectangle4]))
+    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points_rectangle5]))
+    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points_rectangle6]))
+    p.drawLine(QLineF(189, 248, 202, 261))
+    p.drawLine(QLineF(493, 261, 507, 247))
+
+    cx, cy = 348.0, 400.16
+    rayon = 200.16
+    rect_arc = QRectF(cx - rayon, cy - rayon, 2.0 * rayon, 2.0 * rayon)
+
+    path = QPainterPath()
+    path.moveTo(241.0, 231.0)
+    path.arcTo(rect_arc, 122.31, -64.61)
+    p.drawPath(path)
+
+    p.setPen(QPen(QColor(VERT), 2))
+    p.drawLine(QLineF(160, 307, 167, 311))
+    p.drawLine(QLineF(160, 315, 167, 319))
+
+    p.drawLine(QLineF(528, 311, 535, 307))
+    p.drawLine(QLineF(528, 319, 535, 315))
+
 
     p.restore()
+    

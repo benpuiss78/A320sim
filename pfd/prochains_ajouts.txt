@@ -1,0 +1,5 @@
+- indication altitide sur le rectangle < 2500ft
+- ajout des petits rectangles et du triangle fixe + petits traits verts
+- ajout de la barre verticale du taux de montée
+
+

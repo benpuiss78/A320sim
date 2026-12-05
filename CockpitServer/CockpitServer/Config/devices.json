@@ -8,9 +8,20 @@
     "codec": "json",
     "fullStateIntervalMs": 500,
     "keys": [
-      "pitch", "roll", "heading", "ias", "altitude", "vertical_speed",
-      "mach", "on_ground",
-      "fbw_vls", "fbw_vs", "fbw_gd", "fbw_s", "fbw_f"
+      "pitch",
+      "roll",
+      "heading",
+      "ias",
+      "altitude",
+      "vertical_speed",
+      "mach",
+      "on_ground",
+      "radio_altitude",
+      "fbw_vls",
+      "fbw_vs",
+      "fbw_gd",
+      "fbw_s",
+      "fbw_f"
     ]
   },
   {
@@ -22,9 +33,20 @@
     "codec": "json",
     "fullStateIntervalMs": 500,
     "keys": [
-      "pitch", "roll", "heading", "ias", "altitude", "vertical_speed",
-      "mach", "on_ground",
-      "fbw_vls", "fbw_vs", "fbw_gd", "fbw_s", "fbw_f"
+      "pitch",
+      "roll",
+      "heading",
+      "ias",
+      "altitude",
+      "vertical_speed",
+      "mach",
+      "on_ground",
+      "radio_altitude",
+      "fbw_vls",
+      "fbw_vs",
+      "fbw_gd",
+      "fbw_s",
+      "fbw_f"
     ]
   }
 ]
