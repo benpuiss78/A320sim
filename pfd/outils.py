@@ -12,8 +12,8 @@ JAUNE = "#FFD800"
 ROUGE = "#f90407"
 CIEL = "#0798ff"
 SOL = "#9d480c"
-
-
+GRIS = "#797878"
+ORANGE = "#e58002"
 def ecrire(p, x, y, texte, taille=20, couleur=BLANC, gras=False, alignement="gauche"):
     """Écrit un texte.
     (x, y) est le point d'ancrage :

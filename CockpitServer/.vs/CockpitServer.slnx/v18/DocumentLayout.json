@@ -11,7 +11,7 @@
       "RelativeMoniker": "D:0:0:{46E179A7-2DB9-4698-B45F-71A9BA529DF3}|CockpitServer\\CockpitServer.csproj|solutionrelative:cockpitserver\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{46E179A7-2DB9-4698-B45F-71A9BA529DF3}|CockpitServer\\CockpitServer.csproj|d:\\dev projects\\a320sim\\cockpitserver\\cockpitserver\\config\\variables.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "AbsoluteMoniker": "D:0:0:{46E179A7-2DB9-4698-B45F-71A9BA529DF3}|CockpitServer\\CockpitServer.csproj|D:\\Dev Projects\\A320SIM\\CockpitServer\\cockpitserver\\config\\variables.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
       "RelativeMoniker": "D:0:0:{46E179A7-2DB9-4698-B45F-71A9BA529DF3}|CockpitServer\\CockpitServer.csproj|solutionrelative:cockpitserver\\config\\variables.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     },
     {
@@ -38,8 +38,7 @@
               "RelativeToolTip": "CockpitServer\\Config\\variables.json",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-12-05T08:50:06.317Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-05T08:50:06.317Z"
             },
             {
               "$type": "Document",
@@ -63,8 +62,7 @@
               "ToolTip": "D:\\Dev Projects\\A320SIM\\CockpitServer\\CockpitServer\\Form1.cs [Design]",
               "RelativeToolTip": "CockpitServer\\Form1.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-01T20:32:18.343Z",
-              "EditorCaption": " [Design]"
+              "WhenOpened": "2026-12-01T20:32:18.343Z"
             },
             {
               "$type": "Document",
@@ -76,8 +74,7 @@
               "RelativeToolTip": "CockpitServer\\Form1.cs",
               "ViewState": "AgIAAD0BAAAAAAAAAAAmwEYBAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-29T21:45:47.53Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-29T21:45:47.53Z"
             }
           ]
         }

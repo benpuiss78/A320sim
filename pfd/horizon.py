@@ -11,7 +11,7 @@ from PySide6.QtCore import Qt, QRectF, QLineF, QPointF
 from PySide6.QtGui import QColor, QPen, QPolygonF, QPainterPath
 
 import donnees
-from outils import ecrire, NOIR, BLANC, JAUNE, ROUGE, CIEL, SOL, VERT
+from outils import ecrire, NOIR, BLANC, JAUNE, ROUGE, CIEL, SOL, VERT, ORANGE
 
 # ================== RÉGLAGES : on ajuste l'apparence ici ==================
 CENTRE_X = 347                          # centre de l'horizon sur l'écran 800x800
@@ -412,7 +412,7 @@ def _afficher_radio_altitude(p, rect_bas: QRectF, radio_altitude):
         return
 
     ra_paliers_10 = int(round(radio_altitude / 10.0) * 10)
-    couleur = QColor(255, 165, 0) if radio_altitude < 400.0 else QColor(0, 255, 0)
+    couleur = QColor(ORANGE) if radio_altitude < 400.0 else QColor(VERT)
 
     x_texte = rect_bas.center().x()
     y_texte = OFFSET_Y_RA_TEXTE

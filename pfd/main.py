@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QApplication, QWidget
 
 import donnees
 import horizon
+import vertical_speed
 
 PORT = 5005
 LARGEUR = 800       # résolution de l'écran du simulateur
@@ -21,6 +22,7 @@ HAUTEUR = 800
 # Éléments dessinés, dans l'ordre (le dernier est dessiné par-dessus les autres)
 ELEMENTS = [
     horizon,
+    vertical_speed
 ]
 
 
